@@ -126,6 +126,9 @@ export default function SettingsPage() {
           </div>
           <div className="pt-1">
             <ProviderLinks provider={form.kind} />
+            <p className="text-[11px] text-zinc-500">
+              Link docs di atas adalah halaman resmi masing-masing provider untuk menekan API key dan lihat base URL.
+            </p>
           </div>
           <p className="text-[11px] text-zinc-500">
             Keys are encrypted with AES-256-GCM on the server (set ENCRYPTION_KEY in production) and are never sent to the client.

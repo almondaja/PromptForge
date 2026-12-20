@@ -67,7 +67,7 @@ export function ProviderLinks({ provider }: { provider?: string }) {
     <div className="space-y-1 text-[11px] text-zinc-400">
       <p>
         <span className="font-medium text-zinc-300">Get API key &amp; base URL:</span>{" "}
-        <a className="underline text-accent" href={link.url} target="_blank" rel="noopener noreferrer">
+        <a className="underline text-accent" href={link.url}>
           {link.name} docs
         </a>
       </p>
