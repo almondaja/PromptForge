@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  name        String?
+  createdAt   DateTime  @default(now())
+  settings    UserSettings?
+  prompts     Prompt[]
+  experiments Experiment[]
+  providers   Provider[]
+  folders     PromptFolder[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeProvider String   @default("openai")
+  systemPrompt   String?
+  temperature    Float    @default(0.7)
+  maxTokens      Int      @default(1024)
+  topP           Float    @default(1)
+  theme          String   @default("dark")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("user_settings")
+}
+
+model Provider {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  kind         String
+  baseUrl      String?
+  apiKeyEnc    String?
+  defaultModel String?
+  createdAt    DateTime @default(now())
+  experiments  Experiment[]
+
+  @@map("providers")
+}
+
+model PromptFolder {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+  prompts   Prompt[]
+
+  @@map("prompt_folders")
+}
+
+model Prompt {
+  id            String            @id @default(cuid())
+  userId        String
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId      String?
+  folder        PromptFolder?     @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  name          String
+  description   String?
+  systemPrompt  String
+  userPrompt    String
+  tags          String            @default("[]") // JSON array; SQLite has no scalar lists
+  category      String            @default("general")
+  isFavorite    Boolean           @default(false)
+  variables     Json?
+  latestVersion Int               @default(1)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  versions      PromptVersion[]
+  experiments   Experiment[]
+
+  @@index([userId])
+  @@index([folderId])
+  @@map("prompts")
+}
+
+model PromptVersion {
+  id           String   @id @default(cuid())
+  promptId     String
+  prompt       Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  version      Int
+  systemPrompt String
+  userPrompt   String
+  note         String?
+  createdAt    DateTime @default(now())
+
+  @@unique([promptId, version])
+  @@map("prompt_versions")
+}
+
+model Experiment {
+  id             String            @id @default(cuid())
+  userId         String
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title          String
+  promptId       String?
+  prompt         Prompt?           @relation(fields: [promptId], references: [id], onDelete: SetNull)
+  promptSnapshot Json
+  providerId     String?
+  provider       Provider?         @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  model          String
+  systemPrompt   String
+  userPrompt     String
+  parameters     Json
+  status         String            @default("running")
+  response       String?
+  error          String?
+  inputTokens    Int?
+  outputTokens   Int?
+  durationMs     Int?
+  createdAt      DateTime          @default(now())
+  results        ExperimentResult[]
+
+  @@index([userId])
+  @@map("experiments")
+}
+
+model ExperimentResult {
+  id           String     @id @default(cuid())
+  experimentId String
+  experiment   Experiment @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+  model        String
+  response     String
+  inputTokens  Int?
+  outputTokens Int?
+  durationMs   Int?
+  createdAt    DateTime   @default(now())
+
+  @@index([experimentId])
+  @@map("experiment_results")
+}

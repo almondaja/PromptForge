@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0b0b0f;
+  --color-panel: #111118;
+  --color-panel-2: #16161f;
+  --color-border: #26262f;
+  --color-accent: #8b5cf6;
+  --color-accent-2: #3b82f6;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-bg);
+  color: #e7e7ee;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body[data-theme="light"] {
+  background: #f7f7fb;
+  color: #17171f;
+  color-scheme: light;
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.35);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2f2f3b transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2f2f3b;
+  border-radius: 4px;
+}
+
+.field {
+  @apply w-full bg-panel-2 border border-border rounded-lg px-3 py-2 text-sm outline-none placeholder:text-zinc-500 focus:border-accent/60 transition-colors;
+}
+
+.btn {
+  @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none;
+}
+
+.btn-primary {
+  @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none bg-accent text-white hover:bg-accent/90;
+}
+
+.btn-ghost {
+  @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none border border-border bg-panel-2 text-zinc-300 hover:bg-panel-2/70 hover:text-white;
+}
+
+.card {
+  @apply bg-panel border border-border rounded-xl;
+}
+
+.badge {
+  @apply inline-flex items-center gap-1 rounded-md border border-border bg-panel-2 px-2 py-0.5 text-[11px] text-zinc-400;
+}
+
+.prose-prompt {
+  @apply text-sm leading-relaxed whitespace-pre-wrap break-words;
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.7; }
+}
+
+.skeleton {
+  @apply rounded-md bg-zinc-700/40;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
