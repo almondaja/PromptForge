@@ -80,6 +80,17 @@ export async function allProviderSummaries(): Promise<ProviderSummary[]> {
   return [...env, ...db];
 }
 
+const DEFAULT_BASE_URL: Record<ProviderKind, string> = {
+  openai: "https://api.openai.com/v1",
+  "openai-compatible": "https://api.openai.com/v1",
+  anthropic: "https://api.anthropic.com",
+  google: "https://generativelanguage.googleapis.com/v1beta",
+};
+
+export function defaultBaseUrl(kind: ProviderKind): string {
+  return DEFAULT_BASE_URL[kind] ?? DEFAULT_BASE_URL.openai;
+}
+
 export async function resolveProvider(id: string): Promise<ProviderAdapter | null> {
   const env = envProviderConfigs().find((c) => c.id === id);
   if (env) return makeAdapter(env);
@@ -87,11 +98,12 @@ export async function resolveProvider(id: string): Promise<ProviderAdapter | nul
   if (!row) return null;
   const apiKey = row.apiKeyEnc ? decryptSecret(row.apiKeyEnc) : (process.env.OPENAI_API_KEY ?? "");
   if (!apiKey) return null;
+  const kind = row.kind as ProviderKind;
   return makeAdapter({
     id: row.id,
     name: row.name,
-    kind: row.kind as ProviderKind,
-    baseUrl: row.baseUrl ?? "https://api.openai.com/v1",
+    kind,
+    baseUrl: row.baseUrl ?? defaultBaseUrl(kind),
     apiKey,
   });
 }
