@@ -45,6 +45,9 @@ export async function providerError(res: Response, provider: string): Promise<st
     502: "provider unavailable",
     503: "provider unavailable",
   };
+  if (/just a moment|<title>.*cloudflare|cf-chl/i.test(detail)) {
+    detail = "Cloudflare challenge page (the endpoint blocks non-browser requests). Use the provider's official API base URL.";
+  }
   const hint = hints[res.status] ? ` (${hints[res.status]})` : "";
   return `${provider} HTTP ${res.status}${hint}${detail ? `: ${detail}` : ""}`;
 }
