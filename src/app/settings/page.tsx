@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { KeyRound, Moon, Plus, Sun, Trash2 } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
+import { ProviderLinks } from "@/components/provider-select";
 
 type Provider = {
   id: string;
@@ -116,12 +117,15 @@ export default function SettingsPage() {
               <option value="anthropic">Anthropic</option>
               <option value="google">Google Gemini</option>
             </select>
-            <input className="field" placeholder="Base URL (e.g. https://api.openai.com/v1)" value={form.baseUrl} onChange={(e) => setForm({ ...form, baseUrl: e.target.value })} />
             <input className="field" type="password" autoComplete="off" placeholder="API key (stored encrypted)" value={form.apiKey} onChange={(e) => setForm({ ...form, apiKey: e.target.value })} />
+            <input className="field" placeholder="Base URL (kosongkan = default provider)" value={form.baseUrl} onChange={(e) => setForm({ ...form, baseUrl: e.target.value })} />
             <input className="field" placeholder="Default model id (optional)" value={form.defaultModel} onChange={(e) => setForm({ ...form, defaultModel: e.target.value })} />
             <button className="btn-primary" onClick={addProvider}>
               <Plus className="h-4 w-4" /> Add provider
             </button>
+          </div>
+          <div className="pt-1">
+            <ProviderLinks provider={form.kind} />
           </div>
           <p className="text-[11px] text-zinc-500">
             Keys are encrypted with AES-256-GCM on the server (set ENCRYPTION_KEY in production) and are never sent to the client.
