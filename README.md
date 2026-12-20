@@ -25,6 +25,8 @@ Go to `/settings` → **Add provider** → fill **Base URL** and **API key**.
 
 ## Deploy notes
 
-SQLite (`prisma/dev.db`) does not persist on serverless hosts such as Vercel.
-Use a hosted database (e.g. Neon Postgres or Turso/libSQL) and set `DATABASE_URL`,
-`ENCRYPTION_KEY`, and run `npm run db:push` against it.
+Deployed on Vercel with a Neon Postgres database:
+
+- `DATABASE_URL` comes from the Neon integration.
+- Set `ENCRYPTION_KEY` in the Vercel project (required to decrypt stored provider keys).
+- Apply the schema with `npx prisma db push`, then `npm run db:seed`.
