@@ -1,4 +1,6 @@
 import { createExperiment, finishExperiment } from "@/lib/experiments";
+import { prisma } from "@/lib/db";
+import { getOrCreateUser } from "@/lib/user";
 import { resolveProvider } from "@/lib/providers";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import type { ChatMessage } from "@/lib/providers/types";
@@ -53,6 +55,9 @@ export async function POST(req: Request) {
   ) {
     return Response.json({ error: "Prompt fields must be strings" }, { status: 400 });
   }
+  if (body.promptId !== undefined && body.promptId !== null && typeof body.promptId !== "string") {
+    return Response.json({ error: "promptId must be a string or null" }, { status: 400 });
+  }
   const providerId = body.providerId.trim();
   const model = body.model.trim();
   const systemPrompt = body.systemPrompt ?? "";
@@ -73,6 +78,12 @@ export async function POST(req: Request) {
   }
   if (typeof topP !== "number" || !Number.isFinite(topP) || topP < 0 || topP > 1) {
     return Response.json({ error: "topP must be between 0 and 1" }, { status: 400 });
+  }
+
+  if (body.promptId) {
+    const user = await getOrCreateUser();
+    const prompt = await prisma.prompt.findFirst({ where: { id: body.promptId, userId: user.id }, select: { id: true } });
+    if (!prompt) return Response.json({ error: "Prompt not found" }, { status: 400 });
   }
 
   const adapter = await resolveProvider(providerId);

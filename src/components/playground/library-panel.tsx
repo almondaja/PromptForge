@@ -27,6 +27,7 @@ export function LibraryPanel({
 }) {
   const [prompts, setPrompts] = useState<PromptRecord[]>([]);
   const [folders, setFolders] = useState<{ id: string; name: string }[]>([]);
+  const [recent, setRecent] = useState<{ id: string; title: string; model: string }[]>([]);
   const [q, setQ] = useState("");
   const [folderId, setFolderId] = useState<string>("");
 
@@ -37,6 +38,9 @@ export function LibraryPanel({
     fetch("/api/folders")
       .then((r) => r.json())
       .then((d) => setFolders(d.folders ?? []));
+    fetch("/api/experiments")
+      .then((r) => r.json())
+      .then((d) => setRecent((d.experiments ?? []).slice(0, 5)));
   }, [refreshKey]);
 
   const filtered = useMemo(
@@ -92,6 +96,16 @@ export function LibraryPanel({
             No saved prompts. <Link href="/library" className="text-accent">Open the library</Link> to create one.
           </div>
         )}
+      </div>
+      <div className="border-t border-border p-2 space-y-1">
+        <div className="px-1 text-[11px] text-zinc-500">Recent experiments</div>
+        {recent.map((experiment) => (
+          <Link key={experiment.id} href={`/history#${experiment.id}`} className="block rounded px-2 py-1 text-xs hover:bg-panel-2">
+            <div className="truncate">{experiment.title}</div>
+            <div className="truncate text-[10px] text-zinc-500">{experiment.model}</div>
+          </Link>
+        ))}
+        {!recent.length && <div className="px-2 py-1 text-[11px] text-zinc-500">No recent runs.</div>}
       </div>
     </div>
   );

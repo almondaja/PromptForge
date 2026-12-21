@@ -37,6 +37,7 @@ export default function LibraryPage() {
   const [folders, setFolders] = useState<FolderRecord[]>([]);
   const [q, setQ] = useState("");
   const [tag, setTag] = useState("");
+  const [category, setCategory] = useState("");
   const [favorite, setFavorite] = useState(false);
   const [folderId, setFolderId] = useState("");
   const [formOpen, setFormOpen] = useState(false);
@@ -48,6 +49,7 @@ export default function LibraryPage() {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (tag) params.set("tag", tag);
+    if (category) params.set("category", category);
     if (favorite) params.set("favorite", "1");
     if (folderId) params.set("folderId", folderId);
     const [p, f] = await Promise.all([
@@ -56,7 +58,7 @@ export default function LibraryPage() {
     ]);
     setPrompts(p.prompts ?? []);
     setFolders(f.folders ?? []);
-  }, [q, tag, favorite, folderId]);
+  }, [q, tag, category, favorite, folderId]);
 
   useEffect(() => {
     const t = setTimeout(load, 250);
@@ -198,6 +200,7 @@ export default function LibraryPage() {
               <option key={t} value={t}>{t}</option>
             ))}
           </select>
+          <input className="field" placeholder="Filter category" value={category} onChange={(e) => setCategory(e.target.value)} />
           <label className="flex items-center gap-2 text-sm text-zinc-400">
             <input type="checkbox" checked={favorite} onChange={(e) => setFavorite(e.target.checked)} /> Favorites only
           </label>

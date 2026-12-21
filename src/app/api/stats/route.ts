@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export async function GET() {
   const user = await getOrCreateUser();
   const since7 = new Date(Date.now() - 7 * 24 * 3600 * 1000);
-  const [totalExperiments, totalPrompts, totalVersions, recent, byModel] = await Promise.all([
+  const [totalExperiments, totalPrompts, totalVersions, recent, byModel, last7, requestCounts] = await Promise.all([
     prisma.experiment.count({ where: { userId: user.id } }),
     prisma.prompt.count({ where: { userId: user.id } }),
     prisma.promptVersion.count({ where: { prompt: { userId: user.id } } }),
@@ -24,6 +24,14 @@ export async function GET() {
       orderBy: { _count: { model: "desc" } },
       take: 10,
     }),
+    prisma.experiment.findMany({
+      where: { userId: user.id, createdAt: { gte: since7 } },
+      select: { createdAt: true },
+    }),
+    prisma.experiment.findMany({
+      where: { userId: user.id },
+      select: { _count: { select: { results: true } } },
+    }),
   ]);
 
   // Only metrics that exist in the DB: no invented analytics.
@@ -33,10 +41,7 @@ export async function GET() {
   const avgDurationMs =
     durationSamples.length > 0 ? Math.round(durationSamples.reduce((a, b) => a + b, 0) / durationSamples.length) : null;
 
-  const last7 = await prisma.experiment.findMany({
-    where: { userId: user.id, createdAt: { gte: since7 } },
-    select: { createdAt: true },
-  });
+  const totalRequests = requestCounts.reduce((sum, experiment) => sum + Math.max(1, experiment._count.results), 0);
   const byDay = new Map<string, number>();
   for (const e of last7) {
     const day = e.createdAt.toISOString().slice(0, 10);
@@ -46,6 +51,7 @@ export async function GET() {
   return NextResponse.json({
     totals: {
       experiments: totalExperiments,
+      requests: totalRequests,
       prompts: totalPrompts,
       promptVersions: totalVersions,
       recentExperiments: recent.length,

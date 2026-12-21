@@ -171,6 +171,16 @@ export function Playground() {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
         run();
+      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        setSystemPrompt("");
+        setUserPrompt("");
+        setResponse("");
+        setError(null);
+        setUsage({});
+        setDurationMs(undefined);
+        setStatus("idle");
+        localStorage.removeItem("pf-draft");
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         setSaveOpen(true);

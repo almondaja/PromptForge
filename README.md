@@ -6,7 +6,7 @@ PromptForge is a Next.js App Router playground for writing, versioning, running,
 
 ## Features
 
-- Three-panel playground with streaming SSE responses, stop/clear, variables, token estimates, and prompt tools.
+- Three-panel playground with streaming SSE responses, stop/clear, variables, token estimates, prompt tools, and manual response scoring.
 - Prompt library with folders, tags, favorites, search, duplication, and immutable version history.
 - Concurrent 2–4 model comparison with measured duration, provider usage, output length, and line-difference highlighting.
 - Experiment history, reopen, JSON/CSV export, and database-backed dashboard statistics.
@@ -51,6 +51,13 @@ Open `/settings` → **Add provider** to configure a provider name, kind, base U
 
 Provider failures are returned to the UI with HTTP status and a sanitized error summary. No response is fabricated when a provider is unavailable.
 
+## Keyboard shortcuts
+
+- `Ctrl/Cmd + Enter`: run the current prompt.
+- `Ctrl/Cmd + S`: save the current prompt.
+- `Ctrl/Cmd + Shift + N`: start a new experiment in the playground.
+- `Escape`: close the save-prompt dialog.
+
 ## Checks
 
 ```bash
@@ -74,4 +81,4 @@ Tests cover heuristic analysis, token estimates, encryption round trips, SSE par
 
 - Authentication is intentionally optional for the single-user MVP. Add real authentication/authorization before exposing data to multiple users.
 - Rate limiting is in-memory per server instance; use an external store for multi-instance production deployments.
-- Analyzer/optimizer results are labeled heuristic, not AI-verified evaluations. Pricing is not configured, so cost is shown as unavailable rather than invented.
+- Analyzer/optimizer results are labeled heuristic, not AI-verified evaluations. Manual response scores last only for the current session. Pricing is not configured, so cost is shown as unavailable rather than invented.

@@ -6,7 +6,7 @@ import { ArrowRight, FlaskConical, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Stats = {
-  totals: { experiments: number; prompts: number; promptVersions: number; last7Days: number };
+  totals: { experiments: number; requests: number; prompts: number; promptVersions: number; last7Days: number };
   avgDurationMs: number | null;
   recentExperiments: { id: string; title: string; model: string; status: string; createdAt: string; results: { model: string }[] }[];
   usageByModel: { model: string; requests: number }[];
@@ -16,18 +16,33 @@ type Stats = {
 export function Dashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
     fetch("/api/stats")
-      .then((r) => r.json())
-      .then(setStats)
-      .finally(() => setLoading(false));
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`Stats request failed (HTTP ${r.status})`);
+        return (await r.json()) as Stats;
+      })
+      .then((data) => {
+        if (active) setStats(data);
+      })
+      .catch((e) => {
+        if (active) setError(e instanceof Error ? e.message : "Failed to load stats");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const cards = [
     { label: "Experiments", value: stats?.totals.experiments },
     { label: "Prompts", value: stats?.totals.prompts },
-    { label: "Prompt versions", value: stats?.totals.promptVersions },
+    { label: "AI requests", value: stats?.totals.requests },
     { label: "Last 7 days", value: stats?.totals.last7Days },
   ];
   const maxActivity = Math.max(1, ...(stats?.activity.map((d) => d.count) ?? [1]));
@@ -43,6 +58,8 @@ export function Dashboard() {
           <FlaskConical className="h-4 w-4" /> New run
         </Link>
       </header>
+
+      {error && <div className="card border-rose-500/40 p-3 text-sm text-rose-300">{error}</div>}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((c) => (

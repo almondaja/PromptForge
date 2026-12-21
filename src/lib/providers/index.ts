@@ -127,7 +127,8 @@ export async function listModels(config: ProviderConfig): Promise<{ id: string; 
       return (json.data ?? []).map((m) => ({ id: m.id, name: m.display_name }));
     }
     if (config.kind === "google") {
-      const res = await fetch(`${config.baseUrl.replace(/\/$/, "")}/models?key=${encodeURIComponent(config.apiKey)}`, {
+      const res = await fetch(`${config.baseUrl.replace(/\/$/, "")}/models`, {
+        headers: { "x-goog-api-key": config.apiKey },
         signal: AbortSignal.timeout(10000),
       });
       if (!res.ok) return [];
