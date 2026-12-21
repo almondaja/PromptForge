@@ -25,7 +25,7 @@ const items = [
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <aside className="w-60 shrink-0 hidden md:flex flex-col border-r border-border bg-panel p-4 gap-1">
+    <aside className="flex w-full shrink-0 flex-col border-b border-border bg-panel p-3 gap-2 md:sticky md:top-0 md:h-screen md:w-60 md:border-b-0 md:border-r md:p-4 md:gap-1">
       <Link href="/" className="flex items-center gap-2 px-2 py-2">
         <span className="h-8 w-8 rounded-lg bg-gradient-to-br from-accent to-accent-2 grid place-items-center">
           <Wand2 className="h-4 w-4 text-white" />
@@ -34,7 +34,7 @@ export function Sidebar() {
           Prompt<span className="text-accent">Forge</span>
         </span>
       </Link>
-      <nav className="flex flex-col gap-1 mt-4">
+      <nav className="flex flex-row gap-1 mt-1 overflow-x-auto md:flex-col md:mt-4">
         {items.map((item) => {
           const active =
             pathname === item.href ||
@@ -44,7 +44,7 @@ export function Sidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors whitespace-nowrap",
                 active ? "bg-panel-2 text-white" : "text-zinc-400 hover:text-white hover:bg-panel-2/60"
               )}
             >
@@ -54,7 +54,7 @@ export function Sidebar() {
           );
         })}
       </nav>
-      <div className="mt-auto text-[11px] text-zinc-500 px-2">
+      <div className="hidden md:block mt-auto text-[11px] text-zinc-500 px-2">
         Craft better prompts. Discover better answers.
       </div>
     </aside>

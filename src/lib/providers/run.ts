@@ -1,5 +1,11 @@
 import type { ChatMessage, GenerateParams, ProviderAdapter, StreamEvent } from "./types";
 
+export function withRequestTimeout(signal: AbortSignal): AbortSignal {
+  const configured = Number(process.env.LLM_TIMEOUT_MS ?? 120_000);
+  const timeoutMs = Number.isFinite(configured) && configured > 0 ? configured : 120_000;
+  return AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]);
+}
+
 export type CollectedRun = {
   text: string;
   inputTokens?: number;

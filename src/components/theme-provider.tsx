@@ -11,9 +11,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const stored = localStorage.getItem("promptforge-theme") as Theme | null;
     const next = stored === "light" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
+    const frame = window.requestAnimationFrame(() => setTheme(next));
+    return () => window.cancelAnimationFrame(frame);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   const toggle = () => {
     const next = theme === "dark" ? "light" : "dark";

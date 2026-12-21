@@ -22,20 +22,31 @@ export function useProviders() {
 }
 
 export function useModels(providerId: string) {
-  const [models, setModels] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<{ providerId: string; models: string[] }>({
+    providerId: "",
+    models: [],
+  });
+
   useEffect(() => {
-    if (!providerId) {
-      setModels([]);
-      return;
-    }
-    setLoading(true);
+    if (!providerId) return;
+    let active = true;
     fetch(`/api/models?provider=${encodeURIComponent(providerId)}`)
       .then((r) => r.json())
-      .then((d) => setModels((d.models ?? []).map((m: { id: string }) => m.id)))
-      .catch(() => setModels([]))
-      .finally(() => setLoading(false));
+      .then((d) => {
+        if (active) {
+          setResult({ providerId, models: (d.models ?? []).map((m: { id: string }) => m.id) });
+        }
+      })
+      .catch(() => {
+        if (active) setResult({ providerId, models: [] });
+      });
+    return () => {
+      active = false;
+    };
   }, [providerId]);
+
+  const models = result.providerId === providerId ? result.models : [];
+  const loading = Boolean(providerId) && result.providerId !== providerId;
   return { models, loading };
 }
 

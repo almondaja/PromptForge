@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getOrCreateUser } from "@/lib/user";
 
 export const runtime = "nodejs";
 
@@ -7,8 +8,9 @@ type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_req: Request, { params }: Params) {
   const { id } = await params;
-  const prompt = await prisma.prompt.findUnique({
-    where: { id },
+  const user = await getOrCreateUser();
+  const prompt = await prisma.prompt.findFirst({
+    where: { id, userId: user.id },
     include: { folder: true, versions: { orderBy: { version: "desc" } } },
   });
   if (!prompt) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -30,16 +32,25 @@ export async function PUT(req: Request, { params }: Params) {
     saveVersion?: boolean;
     versionNote?: string;
   };
-  const existing = await prisma.prompt.findUnique({ where: { id } });
+  const user = await getOrCreateUser();
+  const existing = await prisma.prompt.findFirst({ where: { id, userId: user.id } });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (body.folderId) {
+    const folder = await prisma.promptFolder.findFirst({ where: { id: body.folderId, userId: user.id } });
+    if (!folder) return NextResponse.json({ error: "Folder not found" }, { status: 400 });
+  }
 
   const contentChanged =
     (body.systemPrompt !== undefined && body.systemPrompt !== existing.systemPrompt) ||
     (body.userPrompt !== undefined && body.userPrompt !== existing.userPrompt);
 
+  if (contentChanged && body.saveVersion === false) {
+    return NextResponse.json({ error: "Content changes require a new version" }, { status: 400 });
+  }
+
   const prompt = await prisma.$transaction(async (tx) => {
     let latestVersion = existing.latestVersion;
-    if (contentChanged && body.saveVersion !== false) {
+    if (contentChanged) {
       latestVersion = existing.latestVersion + 1;
       await tx.promptVersion.create({
         data: {
@@ -72,6 +83,8 @@ export async function PUT(req: Request, { params }: Params) {
 
 export async function DELETE(_req: Request, { params }: Params) {
   const { id } = await params;
-  await prisma.prompt.delete({ where: { id } }).catch(() => null);
+  const user = await getOrCreateUser();
+  const result = await prisma.prompt.deleteMany({ where: { id, userId: user.id } });
+  if (!result.count) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ ok: true });
 }

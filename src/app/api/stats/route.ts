@@ -26,12 +26,6 @@ export async function GET() {
     }),
   ]);
 
-  const byDay = new Map<string, number>();
-  for (const e of recent) {
-    const day = e.createdAt.toISOString().slice(0, 10);
-    byDay.set(day, (byDay.get(day) ?? 0) + 1);
-  }
-
   // Only metrics that exist in the DB: no invented analytics.
   const durationSamples = recent
     .map((e) => e.durationMs)
@@ -39,11 +33,15 @@ export async function GET() {
   const avgDurationMs =
     durationSamples.length > 0 ? Math.round(durationSamples.reduce((a, b) => a + b, 0) / durationSamples.length) : null;
 
-  const last30 = await prisma.experiment.findMany({
+  const last7 = await prisma.experiment.findMany({
     where: { userId: user.id, createdAt: { gte: since7 } },
     select: { createdAt: true },
   });
-  const last30Count = last30.length;
+  const byDay = new Map<string, number>();
+  for (const e of last7) {
+    const day = e.createdAt.toISOString().slice(0, 10);
+    byDay.set(day, (byDay.get(day) ?? 0) + 1);
+  }
 
   return NextResponse.json({
     totals: {
@@ -51,7 +49,7 @@ export async function GET() {
       prompts: totalPrompts,
       promptVersions: totalVersions,
       recentExperiments: recent.length,
-      last7Days: last30Count,
+      last7Days: last7.length,
     },
     avgDurationMs,
     recentExperiments: recent.map((e) => ({

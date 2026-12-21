@@ -40,6 +40,10 @@ export async function POST(req: Request) {
   };
   if (!body.name?.trim()) return NextResponse.json({ error: "name is required" }, { status: 400 });
   const user = await getOrCreateUser();
+  if (body.folderId) {
+    const folder = await prisma.promptFolder.findFirst({ where: { id: body.folderId, userId: user.id } });
+    if (!folder) return NextResponse.json({ error: "Folder not found" }, { status: 400 });
+  }
   const prompt = await prisma.prompt.create({
     data: {
       userId: user.id,

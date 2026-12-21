@@ -3,6 +3,9 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 // AES-256-GCM. Key derived from ENCRYPTION_KEY (or a dev fallback) so API keys
 // are never stored in plaintext.
 function key(): Buffer {
+  if (process.env.NODE_ENV === "production" && !process.env.ENCRYPTION_KEY) {
+    throw new Error("ENCRYPTION_KEY is required in production");
+  }
   const secret = process.env.ENCRYPTION_KEY ?? "dev-only-insecure-key-change-me";
   return createHash("sha256").update(secret).digest();
 }

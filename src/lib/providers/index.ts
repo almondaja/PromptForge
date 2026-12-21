@@ -1,5 +1,6 @@
 import { decryptSecret } from "@/lib/crypto";
 import { prisma } from "@/lib/db";
+import { getOrCreateUser } from "@/lib/user";
 import { createAnthropicAdapter } from "./anthropic";
 import { createGoogleAdapter } from "./google";
 import { createOpenAIAdapter } from "./openai";
@@ -67,7 +68,8 @@ export async function allProviderSummaries(): Promise<ProviderSummary[]> {
     hasKey: true,
     source: "env" as const,
   }));
-  const rows = await prisma.provider.findMany({ orderBy: { createdAt: "asc" } });
+  const user = await getOrCreateUser();
+  const rows = await prisma.provider.findMany({ where: { userId: user.id }, orderBy: { createdAt: "asc" } });
   const db = rows.map((r) => ({
     id: r.id,
     name: r.name,
@@ -94,11 +96,14 @@ export function defaultBaseUrl(kind: ProviderKind): string {
 export async function resolveProvider(id: string): Promise<ProviderAdapter | null> {
   const env = envProviderConfigs().find((c) => c.id === id);
   if (env) return makeAdapter(env);
-  const row = await prisma.provider.findUnique({ where: { id } });
+  const user = await getOrCreateUser();
+  const row = await prisma.provider.findFirst({ where: { id, userId: user.id } });
   if (!row) return null;
-  const apiKey = row.apiKeyEnc ? decryptSecret(row.apiKeyEnc) : (process.env.OPENAI_API_KEY ?? "");
-  if (!apiKey) return null;
   const kind = row.kind as ProviderKind;
+  const apiKey = row.apiKeyEnc
+    ? decryptSecret(row.apiKeyEnc)
+    : envProviderConfigs().find((config) => config.kind === kind)?.apiKey ?? "";
+  if (!apiKey) return null;
   return makeAdapter({
     id: row.id,
     name: row.name,

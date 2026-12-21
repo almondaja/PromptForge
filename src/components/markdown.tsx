@@ -42,7 +42,7 @@ export function Markdown({ text }: { text: string }) {
       }
       i += 1;
       blocks.push(
-        <pre key={key++} className="my-3 overflow-x-auto rounded-lg border border-border bg-[#0d0d12] p-3">
+        <pre key={key++} className="my-3 overflow-x-auto rounded-lg border border-border bg-panel-2 p-3">
           {lang && <div className="mb-2 text-[10px] uppercase tracking-wider text-zinc-500">{lang}</div>}
           <code className="font-mono text-xs leading-relaxed text-zinc-200">{code.join("\n")}</code>
         </pre>

@@ -24,6 +24,7 @@ export default function ComparePage() {
   const [userPrompt, setUserPrompt] = useState("");
   const [temperature, setTemperature] = useState(0.7);
   const [maxTokens, setMaxTokens] = useState(1024);
+  const [topP, setTopP] = useState(1);
   const [results, setResults] = useState<Result[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export default function ComparePage() {
       const res = await fetch("/api/compare", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ providerId, models: filled, systemPrompt, userPrompt, temperature, maxTokens }),
+        body: JSON.stringify({ providerId, models: filled, systemPrompt, userPrompt, temperature, maxTokens, topP }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? `HTTP ${res.status}`);
@@ -120,6 +121,7 @@ export default function ComparePage() {
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <label className="flex items-center gap-1">Temp <input type="number" step="0.1" className="field !w-20 !py-1" value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} /></label>
           <label className="flex items-center gap-1">Max tokens <input type="number" step="64" className="field !w-24 !py-1" value={maxTokens} onChange={(e) => setMaxTokens(Number(e.target.value))} /></label>
+          <label className="flex items-center gap-1">Top-p <input type="number" step="0.05" min={0} max={1} className="field !w-20 !py-1" value={topP} onChange={(e) => setTopP(Number(e.target.value))} /></label>
           <button className="btn-primary ml-auto" onClick={run} disabled={busy || filled.length < 2 || !providerId || !userPrompt.trim()}>
             <Play className="h-4 w-4" /> {busy ? "Running…" : "Run comparison"}
           </button>

@@ -1,17 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0b0b0f;
-  --color-panel: #111118;
-  --color-panel-2: #16161f;
-  --color-border: #26262f;
-  --color-accent: #8b5cf6;
-  --color-accent-2: #3b82f6;
+  --color-bg: var(--pf-bg);
+  --color-panel: var(--pf-panel);
+  --color-panel-2: var(--pf-panel-2);
+  --color-border: var(--pf-border);
+  --color-accent: var(--pf-accent);
+  --color-accent-2: var(--pf-accent-2);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 :root {
+  --pf-bg: #0b0b0f;
+  --pf-panel: #111118;
+  --pf-panel-2: #16161f;
+  --pf-border: #26262f;
+  --pf-accent: #8b5cf6;
+  --pf-accent-2: #3b82f6;
+  --pf-text: #e7e7ee;
   color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --pf-bg: #f7f7fb;
+  --pf-panel: #ffffff;
+  --pf-panel-2: #efeff5;
+  --pf-border: #d9d9e3;
+  --pf-accent: #7c3aed;
+  --pf-accent-2: #2563eb;
+  --pf-text: #17171f;
+  color-scheme: light;
 }
 
 html {
@@ -19,18 +37,29 @@ html {
 }
 
 body {
-  background: var(--color-bg);
-  color: #e7e7ee;
+  background: var(--pf-bg);
+  color: var(--pf-text);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-body[data-theme="light"] {
-  background: #f7f7fb;
-  color: #17171f;
-  color-scheme: light;
+:root[data-theme="light"] .text-white {
+  color: var(--pf-text);
 }
+
+:root[data-theme="light"] .btn-primary.text-white,
+:root[data-theme="light"] .bg-gradient-to-br .text-white {
+  color: #fff;
+}
+
+:root[data-theme="light"] .text-zinc-200 { color: #27272a; }
+:root[data-theme="light"] .text-zinc-300 { color: #3f3f46; }
+:root[data-theme="light"] .text-zinc-400 { color: #52525b; }
+:root[data-theme="light"] .text-zinc-500 { color: #71717a; }
+:root[data-theme="light"] .text-zinc-600 { color: #a1a1aa; }
+:root[data-theme="light"] .bg-zinc-800 { background-color: #e4e4e7; }
+:root[data-theme="light"] .skeleton { background-color: #d4d4d8; }
 
 ::selection {
   background: rgba(139, 92, 246, 0.35);

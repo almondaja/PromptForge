@@ -13,6 +13,10 @@ export type RunInput = {
 
 export async function createExperiment(input: RunInput) {
   const user = await getOrCreateUser();
+  const provider = await prisma.provider.findUnique({
+    where: { id: input.providerId, userId: user.id },
+    select: { id: true },
+  });
   // Strip undefined values: Prisma Json fields reject them.
   const parameters = JSON.parse(JSON.stringify(input.parameters)) as object;
   return prisma.experiment.create({
@@ -27,7 +31,7 @@ export async function createExperiment(input: RunInput) {
         providerId: input.providerId,
         parameters,
       },
-      providerId: input.providerId,
+      providerId: provider?.id ?? null,
       model: input.model,
       systemPrompt: input.systemPrompt,
       userPrompt: input.userPrompt,
@@ -40,7 +44,7 @@ export async function createExperiment(input: RunInput) {
 export async function finishExperiment(
   id: string,
   data: {
-    status: "success" | "error";
+    status: "success" | "error" | "stopped";
     response?: string;
     error?: string;
     inputTokens?: number;

@@ -38,7 +38,19 @@ export default function SettingsPage() {
     setSettings(s.settings ?? null);
   };
   useEffect(() => {
-    load();
+    let active = true;
+    Promise.all([fetch("/api/providers").then((r) => r.json()), fetch("/api/settings").then((r) => r.json())])
+      .then(([p, s]) => {
+        if (!active) return;
+        setProviders(p.providers ?? []);
+        setSettings(s.settings ?? null);
+      })
+      .catch(() => {
+        if (active) setNotice("Failed to load settings");
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const addProvider = async () => {

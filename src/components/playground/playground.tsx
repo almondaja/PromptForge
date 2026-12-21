@@ -40,25 +40,28 @@ export function Playground() {
   }, []);
 
   useEffect(() => {
-    try {
-      const reopen = localStorage.getItem("pf-reopen");
-      if (reopen) {
-        const d = JSON.parse(reopen) as { systemPrompt?: string; userPrompt?: string; model?: string };
-        setSystemPrompt(d.systemPrompt ?? "");
-        setUserPrompt(d.userPrompt ?? "");
-        if (d.model) setModel(d.model);
-        localStorage.removeItem("pf-reopen");
-        return;
+    const timer = window.setTimeout(() => {
+      try {
+        const reopen = localStorage.getItem("pf-reopen");
+        if (reopen) {
+          const d = JSON.parse(reopen) as { systemPrompt?: string; userPrompt?: string; model?: string };
+          setSystemPrompt(d.systemPrompt ?? "");
+          setUserPrompt(d.userPrompt ?? "");
+          if (d.model) setModel(d.model);
+          localStorage.removeItem("pf-reopen");
+          return;
+        }
+        const raw = localStorage.getItem("pf-draft");
+        if (raw) {
+          const d = JSON.parse(raw) as { systemPrompt?: string; userPrompt?: string };
+          setSystemPrompt(d.systemPrompt ?? "");
+          setUserPrompt(d.userPrompt ?? "");
+        }
+      } catch {
+        // ignore corrupt draft
       }
-      const raw = localStorage.getItem("pf-draft");
-      if (raw) {
-        const d = JSON.parse(raw) as { systemPrompt?: string; userPrompt?: string };
-        setSystemPrompt(d.systemPrompt ?? "");
-        setUserPrompt(d.userPrompt ?? "");
-      }
-    } catch {
-      // ignore corrupt draft
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -74,8 +77,10 @@ export function Playground() {
       .then((d) => setFolders(d.folders ?? []));
   }, []);
 
-  const fillVariables = (text: string) =>
-    text.replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (_, name: string) => variables[name] ?? "");
+  const fillVariables = useCallback(
+    (text: string) => text.replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (_, name: string) => variables[name] ?? ""),
+    [variables]
+  );
 
   const run = useCallback(async () => {
     if (status === "streaming") return;
@@ -149,7 +154,7 @@ export function Playground() {
     } finally {
       abortRef.current = null;
     }
-  }, [providerId, model, systemPrompt, userPrompt, temperature, maxTokens, topP, variables, status]);
+  }, [providerId, model, systemPrompt, userPrompt, temperature, maxTokens, topP, fillVariables, status]);
 
   const stop = () => abortRef.current?.abort();
 

@@ -45,8 +45,31 @@ export default function PromptDetailPage({ params }: { params: Promise<{ id: str
   };
 
   useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let active = true;
+    fetch(`/api/prompts/${id}`)
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return (await res.json()) as { prompt: PromptDetail };
+      })
+      .then((data) => {
+        if (!active || !data) return;
+        const p = data.prompt;
+        setPrompt(p);
+        setForm({
+          name: p.name,
+          description: p.description ?? "",
+          systemPrompt: p.systemPrompt,
+          userPrompt: p.userPrompt,
+          tags: (JSON.parse(p.tags || "[]") as string[]).join(", "),
+          category: p.category,
+        });
+      })
+      .catch(() => {
+        if (active) setNotice("Failed to load prompt");
+      });
+    return () => {
+      active = false;
+    };
   }, [id]);
 
   const save = async () => {

@@ -60,11 +60,7 @@ export function Dashboard() {
         Avg. response time (recent runs):{" "}
         {stats?.avgDurationMs != null ? `${(stats.avgDurationMs / 1000).toFixed(2)} s` : "—"}
       </div>
-// __MORE__
 
-cconst A=1
-cconst B=2
-cconst C=3
       <div className="grid lg:grid-cols-3 gap-6">
         <section className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
